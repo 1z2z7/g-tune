@@ -1,6 +1,7 @@
 # G-Tune
 
-Tune Betaflight from an EdgeTX radio with a 480x320 touch screen (tried on a RadioMaster TX15).
+Tune Betaflight from an EdgeTX radio with a touch screen of 480x320 (like the RadioMaster TX15) or 480x272 (like the
+TX16S, not the MK3). Tried for real on a TX15; on other radios only in a simulator.
 
 Open the page, type your name, pick your colours, and put your own copy on the radio. It needs Chrome or Edge on a computer. Everything happens on your computer; nothing is uploaded.
 
