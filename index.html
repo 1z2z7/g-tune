@@ -58,8 +58,8 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;margin-bottom:10p
 <p class="lead">اكتب اسمك واختر ألوانك، ونزّل نسختك من تطبيق البيتا فلايت. كل شي يصير داخل جهازك، وما ينرفع شي للإنترنت.</p>
 <div class="cols">
   <div class="radio">
-    <canvas id="view" width="480" height="320" role="img" aria-label="معاينة المقدمة على شاشة الراديو"></canvas>
-    <p class="cap">كذا بتطلع المقدمة على شاشة الراديو.</p>
+    <canvas id="view" width="480" height="320" role="img" aria-label="معاينة شاشة الراديو: المقدمة، ثم الصفحة الرئيسية"></canvas>
+    <p class="cap">كذا بتطلع لك على شاشة الراديو: المقدمة أول، وبعدها على طول الصفحة الرئيسية اللي تضبط منها درونك.</p>
   </div>
   <form id="f" autocomplete="off">
     <fieldset>
@@ -274,12 +274,26 @@ function refresh(){
   if(/[A-Z0-9]/.test(cur.name)){pics=pictures(cur);if(!t0)t0=performance.now()}}
 let wait=0;const later=()=>{clearTimeout(wait);wait=setTimeout(refresh,140)};
 // --- the small radio screen -----------------------------------------------------------
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,OPENING=8,HOME=6;      // seconds: the opening, then the page the owner lands on
+// the app's own home screen, same places and colours as drawHome in app.lua
+function home(x,put,A,B,now){
+  const box=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},PANEL='#182226',LINE='#345454',TXT='#e8f0f2',DIM='#9bb4b9',BLUE='#78bef0',s13='13px Arial',b17='bold 17px Arial',tx=(s,a,b,c,f=s13,al)=>put(s,a,b+(f===s13?2:3),c,f,al);      // letters stand a little lower on the radio
+  tx(cur.brand,12,8,A,b17);tx('3.9 V   Link 99%',470,10,DIM,s13,'right');
+  const r=still?0:.24*Math.sin(now/620),p=still?0:.16*Math.sin(now/890),k=.8,at=(a,b,c)=>{[a,c]=[a*Math.cos(r)+c*Math.sin(r),c*Math.cos(r)-a*Math.sin(r)];[b,c]=[b*Math.cos(p)+c*Math.sin(p),c*Math.cos(p)-b*Math.sin(p)];return[Math.floor(105+a*k),Math.floor(92-(c*.87+b*.5)*k)]};
+  const o=at(0,0,0),line=(q,c)=>{x.strokeStyle=c;x.lineWidth=1;x.beginPath();x.moveTo(o[0]+.5,o[1]+.5);x.lineTo(q[0]+.5,q[1]+.5);x.stroke()};
+  for(const[a,b]of[[-42,40],[42,40],[-42,-40],[42,-40]]){line(at(a,b,0),LINE);for(let i=0;i<18;i++){const q=at(a+23*Math.cos(i*Math.PI/9),b+23*Math.sin(i*Math.PI/9),3);box(b>0?A:B,q[0]-1,q[1]-1,3,3)}}
+  const n=at(0,34,0);line(n,TXT);box(TXT,n[0]-2,n[1]-2,5,5);box(A,Math.floor(o[0]-7*k),o[1]-4,11,8);
+  tx('My drone',12,150,TXT,b17);tx('Betaflight 4.5.2',12,174,BLUE);tx('PID profile 1   Rates 1',12,192,BLUE);box(A,12,216,3,20);tx('Disarmed, ready',22,219,A);tx('Original settings kept safe',12,246,DIM);
+  [['PIDs','how it holds'],['Rates','how it turns'],['Sliders','the easy way'],['Filters','noise and heat'],['OSD','goggles layout'],['Video','channel, power'],['Profiles','switch setups'],['More','battery, failsafe']].forEach(([a,b],i)=>{
+    const l=214+i%2*132,t=34+(i>>1)*70;box(LINE,l,t,126,63);box(PANEL,l+1,t+1,124,61);box(A,l,t,3,63);tx(a,l+12,t+6,TXT,'23px Arial');tx(b,l+12,t+39,BLUE)})}
 function show(now){
   requestAnimationFrame(show);if(!pics||!cur)return;
-  const x=g2($('view')),t=still?5.5:((now-t0)/1000)%8,A=css(cur.A),B=css(cur.B),tx=(s,a,b,c,f='13px Arial',al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='top';x.direction='ltr';x.fillText(s,a,b)};
+  const s=((now-t0)/1000)%(OPENING+HOME);paint(g2($('view')),still&&s<OPENING?5.5:s,now)}
+function paint(x,t,now){
+  const A=css(cur.A),B=css(cur.B),tx=(s,a,b,c,f='13px Arial',al='left')=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.textBaseline='top';x.direction='ltr';x.fillText(s,a,b)};
   x.globalAlpha=1;x.fillStyle=css(BG);x.fillRect(0,0,480,320);
-  if(t<3.2){const p=t/3.2,L=['> start '+cur.pilot.toLowerCase(),'> open logo','> open radio link','> open tuning tools','> check backups','> welcome, '+cur.pilot];
+  if(t>=OPENING)home(x,tx,A,B,now);
+  else if(t<3.2){const p=t/3.2,L=['> start '+cur.pilot.toLowerCase(),'> open logo','> open radio link','> open tuning tools','> check backups','> welcome, '+cur.pilot];
     let left=L.join('').length*Math.min(1,p*1.25)|0;tx(cur.brand+' OS',24,16,A,'bold 17px Arial');
     L.forEach((l,i)=>{if(left>0)tx(l.slice(0,left),24,46+i*20,i===5?css(WH):A);left-=l.length});
     const k=now/50|0,bad=p<.22;if(!bad||k%3)x.drawImage(pics.logo,278+(bad?(k*7)%22-11:0),34);
